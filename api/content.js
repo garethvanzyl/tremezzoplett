@@ -14,6 +14,8 @@ module.exports = async function handler(req, res) {
     );
     const content = {};
     rows.forEach((row) => {
+      // Seasonal rate cards are temporarily unpublished; keep them in the admin editor.
+      if (/^rates[.](?:low|mid|peak)[.]/.test(row.key) || row.key === "rates.note") return;
       content[row.key] = {
         kind: row.kind,
         value: row.value || "",
