@@ -1541,3 +1541,36 @@ textarea {
   .nav-links { justify-content: center; gap: 4px 12px; }
   .nav-links .language-switch, .nav-links .language-current { min-height: 38px; padding: 6px 10px; }
 }
+
+/* Keep language controls aligned with the header and off the mobile menu row. */
+.nav-links { align-items: center; }
+.nav-links > a { display: inline-flex; align-items: center; min-height: 44px; white-space: nowrap; }
+.nav.has-language-selector { grid-template-columns: minmax(0, 1fr) auto auto auto; gap: clamp(12px, 2vw, 26px); }
+.nav.has-language-selector .brand { white-space: nowrap; }
+.nav.has-language-selector .nav-links { flex-wrap: nowrap; gap: clamp(12px, 2vw, 26px); }
+.nav.has-language-selector .nav-cta { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; white-space: nowrap; }
+.nav > .language-selector { justify-self: end; }
+.nav > .language-selector :is(.language-switch, .language-current) {
+  display: inline-flex; align-items: center; justify-content: center;
+  gap: 5px; min-height: 44px; min-width: 44px; padding: 5px 8px;
+  color: var(--ink); font-size: 11px; font-weight: 800; line-height: 1;
+  letter-spacing: .04em; border-radius: 999px; text-decoration: none;
+  transition: background .15s ease;
+}
+.nav > .language-selector .language-current { background: #e8ded1; }
+.nav > .language-selector .language-switch:hover { background: rgba(132,99,79,.10); }
+.nav > .language-selector .language-switch:focus-visible { outline: 2px solid var(--brown); outline-offset: 2px; }
+@media (max-width: 1000px) {
+  .nav.has-language-selector { grid-template-columns: minmax(0, 1fr) auto auto; grid-template-areas: "brand language book" "links links links"; gap: 0 12px; padding: 8px 20px 0; }
+  .nav.has-language-selector .brand { grid-area: brand; }
+  .nav.has-language-selector .language-selector { grid-area: language; }
+  .nav.has-language-selector .nav-cta { grid-area: book; }
+  .nav.has-language-selector .nav-links { grid-area: links; justify-content: center; flex-wrap: wrap; column-gap: clamp(8px, 3vw, 26px); row-gap: 0; border-top: 1px solid rgba(132,99,79,.16); margin-top: 6px; font-size: 12px; }
+}
+@media (max-width: 520px) {
+  .nav.has-language-selector { padding: 6px 12px 0; gap: 0 8px; }
+  .nav.has-language-selector .brand { font-size: clamp(22px, 6vw, 25px); }
+  .nav.has-language-selector .nav-cta { padding: 8px 10px; font-size: 11px; letter-spacing: .04em; }
+  .nav.has-language-selector .nav-links { column-gap: clamp(7px, 2.6vw, 14px); font-size: 10px; }
+  .nav > .language-selector :is(.language-switch, .language-current) { padding: 5px 6px; gap: 4px; font-size: 10px; }
+}
