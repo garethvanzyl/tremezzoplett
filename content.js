@@ -231,3 +231,13 @@
   if (currentLang === "de") selector.append(alternate, current);
   else selector.append(current, alternate);
 })();
+
+/* Place the existing language selector beside Book/Anfragen; keep its alternate link intact. */
+(function () {
+  const selector = document.querySelector('.nav-links .language-selector');
+  const nav = selector?.closest('.nav');
+  const book = nav?.querySelector('.nav-cta');
+  if (!selector || !nav || !book) return;
+  book.before(selector);
+  nav.classList.add('has-language-selector');
+})();
