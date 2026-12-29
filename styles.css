@@ -1445,3 +1445,21 @@ textarea {
   opacity: .6;
   cursor: not-allowed;
 }
+
+/* Guest review summaries (not verbatim quotations). */
+.guest-score { display: flex; align-items: center; justify-content: center; gap: 16px; flex-wrap: wrap; margin: 0 auto 12px; }
+.guest-score strong { font-family: 'Cormorant Garamond', Georgia, serif; font-size: clamp(52px, 8vw, 82px); line-height: 1; font-weight: 600; }
+.guest-score span { text-align: left; font-weight: 800; }
+.review-note { font-size: .84rem; margin: 14px auto; max-width: 760px; }
+.guest-review-grid { margin: 32px 0; gap: 24px; }
+.guest-review-card { border: 1px solid rgba(132,99,79,.24); border-radius: 2px; padding: 25px; background: var(--white); color: var(--ink); text-align: left; }
+.guest-review-card h3 { font-family: 'Cormorant Garamond', Georgia, serif; font-size: 27px; line-height: 1.15; margin: 10px 0; font-weight: 600; }
+.guest-review-card p { margin: 0 0 14px; }
+.guest-review-card .score { font-weight: 900; color: var(--gold); }
+.guest-review-card .review-meta { font-size: 13px; font-weight: 700; margin: 0; }
+.review-page .sub-hero { min-height: clamp(270px, 39vw, 500px); }
+.review-page .section h2 { font-size: clamp(35px, 5vw, 56px); }
+.review-category-grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(145px,1fr)); gap: 12px; margin: 26px 0 44px; }
+.review-category-grid div { border: 1px solid rgba(132,99,79,.24); padding: 12px 8px; font-weight: 700; }
+.review-category-grid strong { display: block; color: var(--gold); font-size: 22px; }
+.review-page .section .button { margin-top: 12px; }
