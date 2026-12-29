@@ -66,7 +66,8 @@ function dateRangeIsValid(startDate, endDate) {
   if (!isIsoDate(startDate) || !isIsoDate(endDate)) return false;
   const start = new Date(`${startDate}T00:00:00Z`);
   const end = new Date(`${endDate}T00:00:00Z`);
-  return Number.isFinite(start.valueOf()) && Number.isFinite(end.valueOf()) && start <= end;
+  return Number.isFinite(start.valueOf()) && Number.isFinite(end.valueOf()) &&
+    start.toISOString().slice(0, 10) === startDate && end.toISOString().slice(0, 10) === endDate && start <= end;
 }
 
 async function supabaseFetch(path, options = {}) {
@@ -92,9 +93,8 @@ async function supabaseFetch(path, options = {}) {
 }
 
 async function verifyTurnstile(token, ip) {
-  const secret = cleanEnv(process.env.TURNSTILE_SECRET_KEY);
-  if (!secret) return { ok: true, skipped: true };
-  if (!token) return { ok: false };
+  const secret = requireEnv("TURNSTILE_SECRET_KEY");
+  if (typeof token !== "string" || !token || token.length > 2048) return { ok: false };
 
   const params = new URLSearchParams();
   params.set("secret", secret);
@@ -106,15 +106,14 @@ async function verifyTurnstile(token, ip) {
     body: params,
   });
   const result = await response.json();
-  return { ok: Boolean(result.success), result };
+  const allowedHosts = (cleanEnv(process.env.TURNSTILE_ALLOWED_HOSTNAMES) || "tremezzoplett.co.za,www.tremezzoplett.co.za").split(",").map(host => host.trim().toLowerCase());
+  return { ok: response.ok && result.success === true && allowedHosts.includes(String(result.hostname || "").toLowerCase()) && result.action === "booking" };
 }
 
 async function sendEmail({ subject, html, replyTo }) {
-  const apiKey = cleanEnv(process.env.RESEND_API_KEY);
-  if (!apiKey) return { skipped: true };
-
-  const from = cleanEnv(process.env.BOOKING_EMAIL_FROM) || "Tremezzo Plett <onboarding@resend.dev>";
-  const to = cleanEnv(process.env.BOOKING_EMAIL_TO) || "lauren@foxstreetcomms.co.za";
+  const apiKey = requireEnv("RESEND_API_KEY");
+  const from = requireEnv("BOOKING_EMAIL_FROM");
+  const to = cleanEnv(process.env.BOOKING_EMAIL_TO) || "bookings@tremezzoplett.co.za";
   const response = await fetch("https://api.resend.com/emails", {
     method: "POST",
     headers: {
@@ -130,7 +129,7 @@ async function sendEmail({ subject, html, replyTo }) {
     }),
   });
   const data = await response.json();
-  if (!response.ok) throw new Error(data?.message || "Email failed");
+  if (!response.ok || !data?.id) throw new Error(data?.message || "Email failed");
   return data;
 }
 
@@ -155,3 +154,4 @@ module.exports = {
   supabaseFetch,
   verifyTurnstile,
 };
+

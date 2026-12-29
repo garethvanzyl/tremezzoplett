@@ -17,6 +17,9 @@ create table if not exists public.booking_requests (
   arrival_date date not null,
   departure_date date not null,
   name text not null,
+  first_name text,
+  last_name text,
+  country text,
   phone text not null,
   email text not null,
   guests integer not null,
@@ -30,6 +33,9 @@ create table if not exists public.booking_requests (
 );
 
 alter table public.blocked_dates enable row level security;
+alter table public.booking_requests add column if not exists first_name text;
+alter table public.booking_requests add column if not exists last_name text;
+alter table public.booking_requests add column if not exists country text;
 alter table public.booking_requests enable row level security;
 
 create index if not exists booking_requests_arrival_date_idx on public.booking_requests (arrival_date);
@@ -57,7 +63,7 @@ insert into public.content_blocks (key, page, label, kind, value, sort_order) va
   ('site.brand', 'site', 'Brand name', 'text', 'Tremezzo', 1),
   ('nav.home', 'nav', 'Home nav label', 'text', 'Home', 10),
   ('nav.gallery', 'nav', 'Gallery nav label', 'text', 'Gallery', 20),
-  ('nav.rates', 'nav', 'Rates nav label', 'text', 'Rates', 30),
+  ('nav.rates', 'nav', 'Bookings nav label', 'text', 'Bookings', 30),
   ('nav.contact', 'nav', 'Contact nav label', 'text', 'Contact', 40),
   ('nav.book', 'nav', 'Book button label', 'text', 'Book', 50),
   ('footer.brand', 'footer', 'Footer brand', 'text', 'Tremezzo Plett', 10),
@@ -133,7 +139,9 @@ A staff-accommodation suite for a nanny or chef', 70),
   ('rates.enquiry.body', 'rates', 'Enquiry instructions', 'textarea', 'Select your preferred arrival and departure dates, then send your details. This is an enquiry, not an instant confirmed booking. The host will respond within 24 hours.', 530),
   ('booking.form.arrival', 'booking', 'Arrival field label', 'text', 'Arrival', 10),
   ('booking.form.departure', 'booking', 'Departure field label', 'text', 'Departure', 20),
-  ('booking.form.name', 'booking', 'Name field label', 'text', 'Name', 30),
+  ('booking.form.firstName', 'booking', 'First name field label', 'text', 'First name', 30),
+  ('booking.form.lastName', 'booking', 'Surname field label', 'text', 'Surname', 31),
+  ('booking.form.country', 'booking', 'Country field label', 'text', 'Country', 32),
   ('booking.form.phone', 'booking', 'Phone field label', 'text', 'Phone', 40),
   ('booking.form.email', 'booking', 'Email field label', 'text', 'Email', 50),
   ('booking.form.guests', 'booking', 'Guests field label', 'text', 'Guests', 60),
@@ -274,3 +282,4 @@ on conflict (key) do update set
   value = excluded.value,
   sort_order = excluded.sort_order,
   updated_at = now();
+

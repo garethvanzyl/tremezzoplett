@@ -25,7 +25,7 @@ html {
   outline-offset: 4px;
 }
 
-button, a, input, textarea {
+button, a, input, textarea, select {
   -webkit-tap-highlight-color: transparent;
 }
 
@@ -828,7 +828,8 @@ label {
 }
 
 input,
-textarea {
+textarea,
+select {
   width: 100%;
   border: 1px solid rgba(132, 99, 79, 0.28);
   border-radius: 0;
@@ -1245,7 +1246,7 @@ textarea {
   .booking-calendar { gap: 28px; }
   .booking-card { box-shadow: none; }
   .booking-form { padding: 0; border: 0; background: none; }
-  input, textarea { min-width: 0; max-width: 100%; }
+  input, textarea, select { min-width: 0; max-width: 100%; }
   .turnstile-holder { min-width: 0; }
 
   .booking-card {
@@ -1413,4 +1414,34 @@ textarea {
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+
+
+
+.booking-confirmation {
+  width: min(90vw, 480px);
+  max-width: 100%;
+  padding: 32px;
+  border: 1px solid rgba(132, 99, 79, 0.28);
+  background: #fffaf4;
+  color: var(--ink);
+  text-align: center;
+  box-shadow: 0 20px 80px rgba(0, 0, 0, .22);
+}
+
+.booking-confirmation::backdrop {
+  background: rgba(32, 26, 22, .65);
+}
+
+.booking-confirmation h2 {
+  margin: 0 0 16px;
+}
+
+.booking-confirmation form {
+  margin-top: 24px;
+}
+
+.booking-form button[disabled] {
+  opacity: .6;
+  cursor: not-allowed;
 }
