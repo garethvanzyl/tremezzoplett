@@ -1,4 +1,26 @@
 (function () {
+  const german = document.documentElement.lang === "de";
+  const translations = {
+  "Arrival selected. Choose an available departure date.": "Anreise ausgewählt. Bitte wählen Sie ein verfügbares Abreisedatum.",
+  "Choose your preferred arrival and departure dates.": "Wählen Sie Ihr gewünschtes An- und Abreisedatum.",
+  "That stay crosses unavailable dates. Please choose a different range.": "Dieser Zeitraum enthält nicht verfügbare Tage. Bitte wählen Sie andere Reisedaten.",
+  "Online availability is being configured. Please email bookings@tremezzoplett.co.za for now.": "Die Online-Verfügbarkeit wird eingerichtet. Schreiben Sie uns bitte an bookings@tremezzoplett.co.za.",
+  "Online requests are being configured. Please email bookings@tremezzoplett.co.za.": "Online-Anfragen werden eingerichtet. Bitte schreiben Sie an bookings@tremezzoplett.co.za.",
+  "Availability could not be loaded. You can still send a request.": "Die Verfügbarkeit konnte nicht geladen werden. Sie können trotzdem eine Anfrage senden.",
+  " Email us instead.": " Schreiben Sie uns stattdessen eine E-Mail.",
+  "Loading the anti-spam check…": "Spam-Schutz wird geladen …",
+  "The anti-spam check could not load. Please refresh or contact us.": "Der Spam-Schutz konnte nicht geladen werden. Bitte laden Sie die Seite neu oder kontaktieren Sie uns.",
+  "Anti-spam check expired. Please complete it again.": "Die Spam-Prüfung ist abgelaufen. Bitte wiederholen Sie sie.",
+  "The anti-spam check is unavailable. Please refresh or contact us.": "Der Spam-Schutz ist derzeit nicht verfügbar. Bitte laden Sie die Seite neu oder kontaktieren Sie uns.",
+  "Please choose available dates, with departure after arrival.": "Bitte wählen Sie verfügbare Reisedaten, bei denen die Abreise nach der Anreise liegt.",
+  "Sending your request...": "Ihre Anfrage wird gesendet …",
+  "Thank you for your message! We will respond within 24 hours.": "Vielen Dank für Ihre Nachricht! Wir antworten innerhalb von 24 Stunden.",
+  "Could not send request. Please try again.": "Ihre Anfrage konnte nicht gesendet werden. Bitte versuchen Sie es erneut oder kontaktieren Sie uns per E-Mail.",
+  "Please choose an available arrival date.": "Bitte wählen Sie ein verfügbares Anreisedatum.",
+  "Choose a departure date after arrival without crossing unavailable dates.": "Bitte wählen Sie ein Abreisedatum nach der Anreise, ohne nicht verfügbare Tage zu überschneiden.",
+  ", unavailable": ", nicht verfügbar"
+};
+  const tr = text => german ? (translations[text] || text) : text;
   const calendarEl = document.querySelector("[data-booking-calendar]");
   const statusEl = document.querySelector("[data-calendar-status]");
   const form = document.querySelector("[data-booking-form]");
@@ -15,11 +37,12 @@
   const countryCodes = "AD AE AF AG AI AL AM AO AQ AR AS AT AU AW AX AZ BA BB BD BE BF BG BH BI BJ BL BM BN BO BQ BR BS BT BV BW BY BZ CA CC CD CF CG CH CI CK CL CM CN CO CR CU CV CW CX CY CZ DE DJ DK DM DO DZ EC EE EG EH ER ES ET EU FI FJ FK FM FO FR GA GB GD GE GF GG GH GI GL GM GN GP GQ GR GS GT GU GW GY HK HM HN HR HT HU ID IE IL IM IN IO IQ IR IS IT JE JM JO JP KE KG KH KI KM KN KP KR KW KY KZ LA LB LC LI LK LR LS LT LU LV LY MA MC MD ME MF MG MH MK ML MM MN MO MP MQ MR MS MT MU MV MW MX MY MZ NA NC NE NF NG NI NL NO NP NR NU NZ OM PA PE PF PG PH PK PL PM PN PR PS PT PW QA RE RO RS RU RW SA SB SC SD SE SG SH SI SJ SK SL SM SN SO SR SS ST SV SX SY SZ TC TD TF TG TH TJ TK TL TM TN TO TR TT TV TW TZ UA UG UM US UY UZ VA VC VE VG VI VN VU WF WS YE YT ZA ZM ZW".split(" ");
   if (countrySelect) {
     const names = typeof Intl.DisplayNames === "function" ? new Intl.DisplayNames(["en-GB"], { type: "region" }) : null;
-    const countries = countryCodes.filter(code => code !== "ZA").map(code => names ? names.of(code) : code).sort((a, b) => a.localeCompare(b, "en-GB"));
-    for (const name of countries) countrySelect.add(new Option(name, name), countrySelect.options[countrySelect.options.length - 1]);
+    const localizedNames = german && typeof Intl.DisplayNames === "function" ? new Intl.DisplayNames(["de-DE"], { type: "region" }) : names;
+    const countries = countryCodes.filter(code => code !== "ZA").map(code => ({ value: names ? names.of(code) : code, label: localizedNames ? localizedNames.of(code) : code })).sort((a, b) => a.label.localeCompare(b.label, german ? "de-DE" : "en-GB"));
+    for (const country of countries) countrySelect.add(new Option(country.label, country.value), countrySelect.options[countrySelect.options.length - 1]);
   }
-  const monthNames = new Intl.DateTimeFormat("en-GB", { month: "long", year: "numeric" });
-  const dayNames = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+  const monthNames = new Intl.DateTimeFormat(german ? "de-DE" : "en-GB", { month: "long", year: "numeric" });
+  const dayNames = german ? ["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"] : ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
   const state = {
     monthOffset: 0,
     blockedRanges: [],
@@ -120,8 +143,8 @@
   function displaySelection() {
     updateInputs();
     setCalendarStatus(state.selectedEnd
-      ? `Selected: ${state.selectedStart} to ${state.selectedEnd}. You can change the departure date.`
-      : state.selectedStart ? "Arrival selected. Choose an available departure date." : "Choose your preferred arrival and departure dates.");
+      ? (german ? `Ausgewählt: ${state.selectedStart} bis ${state.selectedEnd}. Sie können das Abreisedatum ändern.` : `Selected: ${state.selectedStart} to ${state.selectedEnd}. You can change the departure date.`)
+      : state.selectedStart ? tr("Arrival selected. Choose an available departure date.") : tr("Choose your preferred arrival and departure dates."));
     renderCalendar();
   }
 
@@ -130,7 +153,7 @@
     if (!state.selectedStart || !state.awaitingDeparture || date <= state.selectedStart) {
       chooseArrival(date);
     } else if (selectionContainsBlocked(state.selectedStart, date)) {
-      setStatus("That stay crosses unavailable dates. Please choose a different range.", true);
+      setStatus(tr("That stay crosses unavailable dates. Please choose a different range."), true);
       return;
     } else {
       state.selectedEnd = date;
@@ -170,7 +193,7 @@
       if (blocked) classes.push("is-blocked");
       if (isSelected(date)) classes.push("is-selected");
       if (disabled) classes.push("is-disabled");
-      html += `<button type="button" class="${classes.join(" ")}" data-date="${date}" aria-label="${day} ${monthNames.format(display)}${blocked ? ", unavailable" : ""}" aria-pressed="${isSelected(date)}" ${disabled ? "disabled" : ""}>${day}</button>`;
+      html += `<button type="button" class="${classes.join(" ")}" data-date="${date}" aria-label="${day} ${monthNames.format(display)}${blocked ? tr(", unavailable") : ""}" aria-pressed="${isSelected(date)}" ${disabled ? "disabled" : ""}>${day}</button>`;
     }
     html += "</div></article>";
     return html;
@@ -208,9 +231,9 @@
           state.backendReady = false;
           setFormDisabled(true);
           setCalendarStatus(
-            "Online availability is being configured. Please email bookings@tremezzoplett.co.za for now."
+            tr("Online availability is being configured. Please email bookings@tremezzoplett.co.za for now.")
           );
-          setStatus("Online requests are being configured. Please email bookings@tremezzoplett.co.za.", true);
+          setStatus(tr("Online requests are being configured. Please email bookings@tremezzoplett.co.za."), true);
           renderCalendar();
           return;
         }
@@ -220,9 +243,9 @@
       state.blockedDates = buildBlockedSet(state.blockedRanges);
       state.backendReady = true;
       setFormDisabled(false);
-      setCalendarStatus("Choose your preferred arrival and departure dates.");
+      setCalendarStatus(tr("Choose your preferred arrival and departure dates."));
     } catch {
-      setCalendarStatus("Availability could not be loaded. You can still send a request.");
+      setCalendarStatus(tr("Availability could not be loaded. You can still send a request."));
     }
     renderCalendar();
   }
@@ -233,7 +256,7 @@
     if (isError) {
       const link = document.createElement("a");
       link.href = "mailto:bookings@tremezzoplett.co.za";
-      link.textContent = " Email us instead.";
+      link.textContent = tr(" Email us instead.");
       spamStatus.append(link);
     }
   }
@@ -249,7 +272,7 @@
       const response = await fetch("/api/config", { cache: "no-store" });
       const data = await response.json();
       if (!response.ok || !data.turnstileSiteKey || !turnstileEl) throw new Error("Missing site key");
-      spamMessage("Loading the anti-spam check…");
+      spamMessage(tr("Loading the anti-spam check…"));
       const render = () => {
         if (!window.turnstile || state.turnstileWidgetId !== null) return;
         try {
@@ -257,13 +280,14 @@
             sitekey: data.turnstileSiteKey,
             action: "booking",
             size: "flexible",
+            language: german ? "de" : "auto",
             "error-callback": () => {
               state.spamReady = false;
               syncSubmit();
-              spamMessage("The anti-spam check could not load. Please refresh or contact us.", true);
+              spamMessage(tr("The anti-spam check could not load. Please refresh or contact us."), true);
             },
             "expired-callback": () => {
-              spamMessage("Anti-spam check expired. Please complete it again.");
+              spamMessage(tr("Anti-spam check expired. Please complete it again."));
               resetSpam();
             },
             callback: () => {
@@ -273,7 +297,7 @@
             },
           });
         } catch {
-          spamMessage("The anti-spam check could not load. Please refresh or contact us.", true);
+          spamMessage(tr("The anti-spam check could not load. Please refresh or contact us."), true);
         }
       };
       if (window.turnstile) render();
@@ -283,12 +307,12 @@
           if (window.turnstile || Date.now() >= deadline) {
             clearInterval(timer);
             if (window.turnstile) render();
-            else spamMessage("The anti-spam check could not load. Please refresh or contact us.", true);
+            else spamMessage(tr("The anti-spam check could not load. Please refresh or contact us."), true);
           }
         }, 200);
       }
     } catch {
-      spamMessage("The anti-spam check is unavailable. Please refresh or contact us.", true);
+      spamMessage(tr("The anti-spam check is unavailable. Please refresh or contact us."), true);
     }
   }
 
@@ -296,12 +320,12 @@
     event.preventDefault();
     if (!state.backendReady || state.submitting || !state.spamReady) return;
     if (!arrivalInput.value || !departureInput.value || arrivalInput.value < todayIso() || departureInput.value <= arrivalInput.value || selectionContainsBlocked(arrivalInput.value, departureInput.value)) {
-      setStatus("Please choose available dates, with departure after arrival.", true);
+      setStatus(tr("Please choose available dates, with departure after arrival."), true);
       return;
     }
     state.submitting = true;
     syncSubmit();
-    setStatus("Sending your request...");
+    setStatus(tr("Sending your request..."));
     const payload = Object.fromEntries(new FormData(form).entries());
     payload.arrivalDate = arrivalInput.value;
     payload.departureDate = departureInput.value;
@@ -324,11 +348,11 @@
       state.awaitingDeparture = false;
       displaySelection();
       resetSpam();
-      setStatus("Thank you for your message! We will respond within 24 hours.");
+      setStatus(tr("Thank you for your message! We will respond within 24 hours."));
       if (confirmation && typeof confirmation.showModal === "function") confirmation.showModal();
       try { window.tremezzoAnalytics?.track("generate_lead"); } catch {}
     } catch (error) {
-      setStatus(error.message || "Could not send request. Please try again.", true);
+      setStatus(german ? tr("Could not send request. Please try again.") : (error.message || "Could not send request. Please try again."), true);
       resetSpam();
     } finally {
       state.submitting = false;
@@ -341,7 +365,7 @@
     if (!date || isPast(date) || state.blockedDates.has(date)) {
       state.selectedStart = state.selectedEnd = "";
       state.awaitingDeparture = false;
-      setStatus("Please choose an available arrival date.", true);
+      setStatus(tr("Please choose an available arrival date."), true);
     } else {
       chooseArrival(date);
     }
@@ -353,7 +377,7 @@
     if (!state.selectedStart || !date || date <= state.selectedStart || selectionContainsBlocked(state.selectedStart, date)) {
       state.selectedEnd = "";
       state.awaitingDeparture = true;
-      setStatus("Choose a departure date after arrival without crossing unavailable dates.", true);
+      setStatus(tr("Choose a departure date after arrival without crossing unavailable dates."), true);
     } else {
       state.selectedEnd = date;
       state.awaitingDeparture = false;

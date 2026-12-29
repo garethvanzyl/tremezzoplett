@@ -1463,3 +1463,11 @@ textarea {
 .review-category-grid div { border: 1px solid rgba(132,99,79,.24); padding: 12px 8px; font-weight: 700; }
 .review-category-grid strong { display: block; color: var(--gold); font-size: 22px; }
 .review-page .section .button { margin-top: 12px; }
+
+/* Language selector and non-blocking locale suggestion. */
+.nav-links { flex-wrap: wrap; }
+.language-switch { border: 1px solid currentColor; padding: 2px 7px; border-radius: 2px; align-self: center; min-height: auto !important; }
+.language-choice { display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: 8px 18px; margin: 0; padding: 10px 16px; background: #f6f0e5; text-align: center; color: var(--ink); font-size: 14px; }
+.language-choice a { font-weight: 800; text-underline-offset: 3px; }
+.language-choice button { color: inherit; font: inherit; border: 0; background: transparent; text-decoration: underline; padding: 6px; }
+@media (max-width: 860px) { .nav-links { justify-content: center; gap: 4px 12px; } }

@@ -84,10 +84,11 @@
 (function () {
   "use strict";
   const id = "G-K5JVM94RZ0";
+  const german = document.documentElement.lang === "de";
   const consentKey = "tremezzoplett_analytics_choice_v1";
   const route = location.pathname.replace(/\.html$/, "").replace(/\/$/, "") || "/";
   if (!["tremezzoplett.co.za", "www.tremezzoplett.co.za"].includes(location.hostname) ||
-      !["/", "/index", "/gallery", "/rates-bookings", "/reviews"].includes(route)) return;
+      !["/", "/index", "/gallery", "/rates-bookings", "/reviews", "/de", "/de-galerie", "/de-buchungen", "/de-bewertungen"].includes(route)) return;
   let choice = "";
   let started = false;
   try { choice = localStorage.getItem(consentKey) || ""; } catch {}
@@ -144,8 +145,8 @@
     document.head.appendChild(style);
     const panel = document.createElement("section");
     panel.id = "trem-analytics-choice";
-    panel.setAttribute("aria-label", "Analytics preferences");
-    panel.innerHTML = '<strong>Website analytics</strong><p>Optional analytics cookies help us understand how visitors find and use Tremezzo. If you accept, Google Analytics receives visit and interaction data, not your booking form details. You can change your choice at any time.</p><div><button type="button" data-analytics-choice="no">Decline</button><button type="button" data-analytics-choice="yes">Accept analytics</button></div>';
+    panel.setAttribute("aria-label", german ? "Analyse-Einstellungen" : "Analytics preferences");
+    panel.innerHTML = german ? "<strong>Website-Analyse</strong><p>Optionale Analyse-Cookies helfen uns zu verstehen, wie Besucher Tremezzo finden und nutzen. Wenn Sie zustimmen, erhält Google Analytics Besuchs- und Interaktionsdaten, jedoch keine Angaben aus Ihrer Buchungsanfrage. Sie können Ihre Auswahl jederzeit ändern.</p><div><button type=\"button\" data-analytics-choice=\"no\">Ablehnen</button><button type=\"button\" data-analytics-choice=\"yes\">Analyse akzeptieren</button></div>" : '<strong>Website analytics</strong><p>Optional analytics cookies help us understand how visitors find and use Tremezzo. If you accept, Google Analytics receives visit and interaction data, not your booking form details. You can change your choice at any time.</p><div><button type="button" data-analytics-choice="no">Decline</button><button type="button" data-analytics-choice="yes">Accept analytics</button></div>';
     document.body.appendChild(panel);
     panel.hidden = choice === "yes" || choice === "no";
     function select(value) {
@@ -166,7 +167,7 @@
     const preferences = document.createElement("button");
     preferences.type = "button";
     preferences.className = "trem-analytics-preferences";
-    preferences.textContent = "Analytics preferences";
+    preferences.textContent = german ? "Analyse-Einstellungen" : "Analytics preferences";
     preferences.addEventListener("click", function () {
       panel.hidden = false;
       panel.querySelector("button").focus();
@@ -177,4 +178,34 @@
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", mount, { once: true });
   else mount();
+})();
+
+/* Give German-speaking visitors an obvious choice without redirecting crawlers or users. */
+(function () {
+  if (document.documentElement.lang !== "en" || !/^de(?:-|$)/i.test(navigator.language || "")) return;
+  const switchLink = document.querySelector('.language-switch[hreflang="de"]');
+  if (!switchLink) return;
+  try { if (sessionStorage.getItem("tremezzoplett_language_choice") === "en") return; } catch {}
+  const prompt = document.createElement("aside");
+  prompt.className = "language-choice";
+  prompt.lang = "de";
+  prompt.setAttribute("aria-label", "Sprache auswählen");
+  const link = document.createElement("a");
+  link.href = switchLink.getAttribute("href");
+  link.textContent = "Diese Website auf Deutsch ansehen";
+  const button = document.createElement("button");
+  button.type = "button";
+  button.textContent = "Auf Englisch bleiben";
+  button.addEventListener("click", function () {
+    try { sessionStorage.setItem("tremezzoplett_language_choice", "en"); } catch {}
+    prompt.remove();
+  });
+  prompt.append(link, button);
+  document.querySelector(".site-header")?.after(prompt);
+})();
+(function () {
+  if (document.documentElement.lang !== "de") return;
+  document.querySelector('.language-switch[hreflang="en"]')?.addEventListener("click", function () {
+    try { sessionStorage.setItem("tremezzoplett_language_choice", "en"); } catch {}
+  });
 })();
