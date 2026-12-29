@@ -1636,3 +1636,6 @@ h2 { font-size: clamp(32px, 4.25vw, 48px); line-height: 1.17; }
   h2, .review-page .section h2 { font-size: clamp(28px, 7vw, 34px); }
   .guest-review-card h3 { font-size: 21px; }
 }
+
+/* Keep the optional analytics notice in the same site typeface. */
+html #trem-analytics-choice { font-family: var(--site-font); }
