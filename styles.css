@@ -1643,3 +1643,48 @@ html #trem-analytics-choice { font-family: var(--site-font); }
 /* Separate the introductory strapline, heading and body copy. */
 .intro .copy-block > .kicker { margin: 0 0 clamp(18px, 2.5vw, 24px); }
 .intro .copy-block > h2 { margin: 0 0 28px; }
+
+/* Booking pages: keep the enquiry button separate from the copy and prevent
+   intrinsic grid/iframe widths from creating horizontal mobile scrolling. */
+.booking-panel .copy-block > .button-outline {
+  margin-top: clamp(20px, 3vw, 28px);
+  max-width: 100%;
+}
+body[data-page="rates"] .booking-card,
+body[data-page="rates"] .booking-form,
+body[data-page="rates"] .form-row:not(.two-fields) {
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
+  max-width: 100%;
+}
+body[data-page="rates"] .enquiry-layout > *,
+body[data-page="rates"] .booking-form > *,
+body[data-page="rates"] .form-row > *,
+body[data-page="rates"] .calendar-toolbar > *,
+body[data-page="rates"] .booking-calendar > * {
+  min-width: 0;
+}
+body[data-page="rates"] .booking-form { position: relative; }
+body[data-page="rates"] .booking-form > .hidden-field {
+  left: 0; top: 0; width: 1px; height: 1px;
+  padding: 0; border: 0; clip-path: inset(50%); pointer-events: none;
+}
+body[data-page="rates"] .calendar-toolbar button { flex: 0 0 44px; }
+body[data-page="rates"] .calendar-range { overflow-wrap: anywhere; }
+body[data-page="rates"] .calendar-day { min-width: 0; padding: 0; }
+body[data-page="rates"] .turnstile-holder, body[data-page="rates"] .turnstile-holder iframe { max-width: 100%; }
+@media (max-width: 860px) {
+  html:has(body[data-page="rates"]), body[data-page="rates"] {
+    overflow-x: clip;
+    overscroll-behavior-x: none;
+  }
+  body[data-page="rates"] :is(.enquiry-layout, .booking-calendar, .two-fields, .rate-grid) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  body[data-page="rates"] .calendar-toolbar { gap: 8px; }
+}
+@media (max-width: 360px) {
+  body[data-page="rates"] .enquiry-section {
+    padding-inline: clamp(8px, calc((100% - 300px) / 2), 20px);
+  }
+}
