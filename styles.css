@@ -1604,7 +1604,7 @@ textarea {
 
 /* Unified modern typography: one family across every page and language. */
 button, input, textarea, select { font-family: var(--site-font); }
-.brand { font-weight: 600; letter-spacing: .025em; }
+.brand { font-family: "Cormorant Garamond", Georgia, serif; font-weight: 500; letter-spacing: 0; }
 h1, h2 { font-weight: 600; letter-spacing: -.025em; overflow-wrap: anywhere; }
 .hero-panel h1 { font-size: clamp(64px, 7.5vw, 88px); line-height: 1.08; }
 .hero-place { font-size: clamp(25px, 3vw, 34px); font-weight: 400; line-height: 1.2; }
@@ -1639,3 +1639,7 @@ h2 { font-size: clamp(32px, 4.25vw, 48px); line-height: 1.17; }
 
 /* Keep the optional analytics notice in the same site typeface. */
 html #trem-analytics-choice { font-family: var(--site-font); }
+
+/* Separate the introductory strapline, heading and body copy. */
+.intro .copy-block > .kicker { margin: 0 0 clamp(18px, 2.5vw, 24px); }
+.intro .copy-block > h2 { margin: 0 0 28px; }
