@@ -209,3 +209,25 @@
     try { sessionStorage.setItem("tremezzoplett_language_choice", "en"); } catch {}
   });
 })();
+
+/* Present both languages in one compact selector. The alternate remains a real crawlable link. */
+(function () {
+  const alternate = document.querySelector(".nav-links .language-switch[hreflang]");
+  if (!alternate || alternate.closest(".language-selector")) return;
+  const currentLang = document.documentElement.lang === "de" ? "de" : "en";
+  const selector = document.createElement("span");
+  selector.className = "language-selector";
+  selector.setAttribute("role", "group");
+  selector.setAttribute("aria-label", currentLang === "de" ? "Sprache" : "Language");
+  const current = document.createElement("span");
+  current.className = "language-current";
+  current.lang = currentLang;
+  current.setAttribute("aria-current", "true");
+  current.setAttribute("aria-label", currentLang === "de" ? "Deutsch (aktuelle Sprache)" : "English (current language)");
+  current.title = currentLang === "de" ? "Deutsch" : "English";
+  current.textContent = currentLang.toUpperCase();
+  alternate.title = alternate.hreflang === "de" ? "Deutsch" : "English";
+  alternate.before(selector);
+  if (currentLang === "de") selector.append(alternate, current);
+  else selector.append(current, alternate);
+})();
