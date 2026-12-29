@@ -1574,3 +1574,28 @@ textarea {
   .nav.has-language-selector .nav-links { column-gap: clamp(7px, 2.6vw, 14px); font-size: 10px; }
   .nav > .language-selector :is(.language-switch, .language-current) { padding: 5px 6px; gap: 4px; font-size: 10px; }
 }
+
+/* Centre the main menu on the header itself, independently of the logo and actions. */
+@media (min-width: 1151px) {
+  .nav.has-language-selector {
+    position: relative;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    gap: clamp(12px, 1.4vw, 20px);
+  }
+  .nav.has-language-selector .brand { grid-column: 1; grid-row: 1; justify-self: start; }
+  .nav.has-language-selector .nav-links {
+    position: absolute;
+    left: 50%; top: 50%;
+    transform: translate(-50%, -50%);
+    gap: clamp(14px, 1.5vw, 22px);
+  }
+  .nav.has-language-selector .language-selector { grid-column: 2; grid-row: 1; }
+  .nav.has-language-selector .nav-cta { grid-column: 3; grid-row: 1; }
+}
+@media (min-width: 1001px) and (max-width: 1150px) {
+  .nav.has-language-selector { grid-template-columns: minmax(0, 1fr) auto auto; grid-template-areas: "brand language book" "links links links"; gap: 0 12px; padding: 8px 20px 0; }
+  .nav.has-language-selector .brand { grid-area: brand; }
+  .nav.has-language-selector .language-selector { grid-area: language; }
+  .nav.has-language-selector .nav-cta { grid-area: book; }
+  .nav.has-language-selector .nav-links { grid-area: links; justify-content: center; flex-wrap: wrap; gap: 0 26px; border-top: 1px solid rgba(132,99,79,.16); margin-top: 6px; font-size: 12px; }
+}
