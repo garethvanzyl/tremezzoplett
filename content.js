@@ -79,3 +79,102 @@
 
   loadContent();
 })();
+
+/* Optional, privacy-conscious site analytics. No analytics request is made before opt-in. */
+(function () {
+  "use strict";
+  const id = "G-K5JVM94RZ0";
+  const consentKey = "tremezzoplett_analytics_choice_v1";
+  const route = location.pathname.replace(/\.html$/, "").replace(/\/$/, "") || "/";
+  if (!["tremezzoplett.co.za", "www.tremezzoplett.co.za"].includes(location.hostname) ||
+      !["/", "/index", "/gallery", "/rates-bookings", "/reviews"].includes(route)) return;
+  let choice = "";
+  let started = false;
+  try { choice = localStorage.getItem(consentKey) || ""; } catch {}
+  const cleanPath = route === "/index" ? "/" : route;
+  const pageLocation = "https://www.tremezzoplett.co.za" + cleanPath;
+  let referrer = "";
+  try { if (document.referrer) referrer = new URL(document.referrer).origin + "/"; } catch {}
+  function enable() {
+    if (started || choice !== "yes") return;
+    started = true;
+    window["ga-disable-" + id] = false;
+    window.dataLayer = window.dataLayer || [];
+    window.gtag = function () { window.dataLayer.push(arguments); };
+    window.gtag("consent", "default", { analytics_storage: "granted", ad_storage: "denied", ad_user_data: "denied", ad_personalization: "denied" });
+    window.gtag("js", new Date());
+    window.gtag("config", id, {
+      send_page_view: false, allow_google_signals: false, allow_ad_personalization_signals: false,
+      page_location: pageLocation, page_referrer: referrer, page_title: document.title
+    });
+    window.gtag("event", "page_view", { page_location: pageLocation, page_referrer: referrer, page_title: document.title });
+    const tag = document.createElement("script");
+    tag.async = true;
+    tag.src = "https://www.googletagmanager.com/gtag/js?id=" + encodeURIComponent(id);
+    document.head.appendChild(tag);
+  }
+  function clearAnalyticsCookies() {
+    document.cookie.split(";").forEach(function (part) {
+      const name = part.split("=")[0].trim();
+      if (!/^_ga(?:_|$)/.test(name)) return;
+      ["", "; domain=" + location.hostname, "; domain=.tremezzoplett.co.za"].forEach(function (domain) {
+        document.cookie = name + "=; Max-Age=0; path=/" + domain + "; SameSite=Lax; Secure";
+      });
+    });
+  }
+  function track(name, channel) {
+    if (choice !== "yes" || !started || typeof window.gtag !== "function") return;
+    if (name !== "generate_lead" && name !== "contact_click") return;
+    const params = { page_location: pageLocation, page_referrer: referrer, page_title: document.title };
+    if (channel === "whatsapp" || channel === "email") params.contact_channel = channel;
+    window.gtag("event", name, params);
+  }
+  window.tremezzoAnalytics = { track: track };
+  document.addEventListener("click", function (event) {
+    const link = event.target.closest && event.target.closest("a[href]");
+    if (!link) return;
+    const href = link.getAttribute("href") || "";
+    if (href.startsWith("https://wa.me/")) track("contact_click", "whatsapp");
+    else if (href.startsWith("mailto:")) track("contact_click", "email");
+  });
+  function mount() {
+    if (document.querySelector("#trem-analytics-choice")) return;
+    const style = document.createElement("style");
+    style.textContent = "#trem-analytics-choice{position:fixed;bottom:16px;left:16px;max-width:390px;width:calc(100% - 32px);box-sizing:border-box;background:#f8f6f0;color:#253d42;border:1px solid #d2cfc6;border-radius:9px;padding:16px;box-shadow:0 5px 25px #1a30352b;z-index:90;font:14px/1.5 system-ui,sans-serif} #trem-analytics-choice[hidden]{display:none!important} #trem-analytics-choice p{margin:8px 0 12px} #trem-analytics-choice div{display:flex;gap:8px;flex-wrap:wrap} #trem-analytics-choice button{font:inherit;cursor:pointer;border:1px solid #375f67;color:#253d42;background:transparent;border-radius:5px;padding:8px 12px} #trem-analytics-choice button:last-child{background:#375f67;color:#fff} .trem-analytics-preferences{font:inherit;cursor:pointer;text-decoration:underline;background:none;border:0;color:inherit;padding:6px 8px}";
+    document.head.appendChild(style);
+    const panel = document.createElement("section");
+    panel.id = "trem-analytics-choice";
+    panel.setAttribute("aria-label", "Analytics preferences");
+    panel.innerHTML = '<strong>Website analytics</strong><p>Optional analytics cookies help us understand how visitors find and use Tremezzo. If you accept, Google Analytics receives visit and interaction data, not your booking form details. You can change your choice at any time.</p><div><button type="button" data-analytics-choice="no">Decline</button><button type="button" data-analytics-choice="yes">Accept analytics</button></div>';
+    document.body.appendChild(panel);
+    panel.hidden = choice === "yes" || choice === "no";
+    function select(value) {
+      choice = value;
+      try { localStorage.setItem(consentKey, value); } catch {}
+      panel.hidden = true;
+      if (value === "yes") {
+        if (started) { window["ga-disable-" + id] = false; }
+        else enable();
+      } else {
+        window["ga-disable-" + id] = true;
+        clearAnalyticsCookies();
+      }
+    }
+    panel.querySelectorAll("[data-analytics-choice]").forEach(function (button) {
+      button.addEventListener("click", function () { select(button.dataset.analyticsChoice); });
+    });
+    const preferences = document.createElement("button");
+    preferences.type = "button";
+    preferences.className = "trem-analytics-preferences";
+    preferences.textContent = "Analytics preferences";
+    preferences.addEventListener("click", function () {
+      panel.hidden = false;
+      panel.querySelector("button").focus();
+    });
+    (document.querySelector("footer") || document.body).appendChild(preferences);
+    if (choice === "yes") enable();
+    else window["ga-disable-" + id] = true;
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", mount, { once: true });
+  else mount();
+})();

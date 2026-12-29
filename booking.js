@@ -326,6 +326,7 @@
       resetSpam();
       setStatus("Thank you for your message! We will respond within 24 hours.");
       if (confirmation && typeof confirmation.showModal === "function") confirmation.showModal();
+      try { window.tremezzoAnalytics?.track("generate_lead"); } catch {}
     } catch (error) {
       setStatus(error.message || "Could not send request. Please try again.", true);
       resetSpam();
