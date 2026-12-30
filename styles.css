@@ -556,6 +556,7 @@ cite {
   padding: 24px 28px;
   display: flex;
   justify-content: center;
+  align-items: center;
   gap: 22px;
   background: #84634f;
   color: var(--white);
@@ -1719,4 +1720,13 @@ body[data-page="rates"] .turnstile-holder, body[data-page="rates"] .turnstile-ho
     min-width: 0;
     padding: 0;
   }
+}
+
+/* Align the analytics preference control with the footer's other labels. */
+.footer .trem-analytics-preferences {
+  margin: 0;
+  font: inherit;
+  line-height: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
 }
